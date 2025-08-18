@@ -1,10 +1,12 @@
 #pragma once
-#include <cstdint>
 #include <array>
+#include <chrono>
+#include <cstdint>
 #include <memory>
 #include "MOS6502.h"
+#include "rom.h"
+#include <thread>
 //#include "tia.h"
-//#include "cartridge.h"
 
 class Bus {
     public:
@@ -12,9 +14,11 @@ class Bus {
         ~Bus();
 
         // Devices on Bus
+        // Should these really be public?
         my6507 cpu;
         // TIA tia;
         std::array<uint8_t, 0x80> ram; // 128 Byte of RAM
+        std::shared_ptr<Rom> rom;
         
         // Bus Read and Write
         /* 
@@ -28,9 +32,12 @@ class Bus {
 
         // System Interface
         // void insertCartridge(const std::shared_ptr<Cartridge>& cartridge);
+        void setRom(const std::shared_ptr<Rom> &newRom);
         void reset();
-        void clock();
+        void run();
+        //void clock(); Can Probably delete this line
 
     private:
+        bool emulationPaused = false;
         uint32_t nSystemClockCounter = 0;
 };

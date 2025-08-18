@@ -4,6 +4,7 @@ Bus::Bus() {
     // Clear RAM
     for (uint8_t &i : ram) i = 0x00;
     cpu.connectBus(this);
+    cpu.pc = 0x1000;
 }
 
 Bus::~Bus() {
@@ -51,7 +52,7 @@ void Bus::write(uint16_t addr, uint8_t data) {
 
 uint8_t Bus::read(uint16_t addr, bool bReadOnly) {
     addr = Bus::mirror(addr, 'r');
-    if (addr <= 0x003F)                          // TIA Writable Range
+    if (addr <= 0x003F)                         // TIA Writable Range
         return 0;
         //return tia.read(addr, data);
     else if (addr >= 0x0080 && addr <= 0x00FF)  // RAM R/W Range
@@ -62,6 +63,24 @@ uint8_t Bus::read(uint16_t addr, bool bReadOnly) {
     else                                        // Cartridge
         return 0;
         //return cart.read(addr & 0x0FFF, data);
+}
+
+void Bus::setRom(const std::shared_ptr<Rom> &newRom) {
+    rom = newRom;
+}
+
+void Bus::run() {
+    uint32_t clockSpeed = 3579545; // Hz
+    uint64_t ns = 1000000000 / clockSpeed;
+    while (!emulationPaused) {
+        auto now = std::chrono::high_resolution_clock::now();
+        std::this_thread::sleep_for(
+          std::chrono::nanoseconds(ns) -
+          (std::chrono::high_resolution_clock::now() - now));
+        //tia.clock();
+        if (nSystemClockCounter % 3 == 0) cpu.clock();
+        nSystemClockCounter++;
+    }
 }
 
 void Bus::reset() {

@@ -2,6 +2,7 @@
 #include "bus.h"
 
 my6507::my6507() {
+    // TODO make this less terrible
     /*
     Very large initializer list of initilizer lists that populates the instuction 
     vector with a 16x16 list of opcodes each Instruction in the lookup vector. 
